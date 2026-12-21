@@ -75,7 +75,7 @@ sh scripts/leftovers.sh <repo> [base-branch]
 
 ## Keeping it current
 
-Model names live only in `references/host-claude.md` and `references/host-openai.md`, with the date they were checked. When a line-up changes, edit those two files; nothing else needs to change.
+The skill names model families (Haiku, Sonnet, Opus; Luna, Sol, Astra), never version numbers, and resolves a family to the latest available version at the moment of use. A new version of a family needs no edit. Only a new or renamed family does, and then only in `references/host-claude.md` or `references/host-openai.md`.
 
 ## Status
 

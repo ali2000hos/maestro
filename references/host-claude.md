@@ -1,6 +1,6 @@
 # Host notes: Claude (Claude app, Claude Code, Claude API)
 
-Checked against Anthropic's documentation on 2026-12-21. Model names and line-ups change, so confirm against what the current session lists before relying on a name.
+Checked against Anthropic's documentation on 2026-12-21. Models are named here by family alias only, never by version, so this file stays valid when a new version ships.
 
 ## Install and invoke
 
@@ -14,10 +14,12 @@ Checked against Anthropic's documentation on 2026-12-21. Model names and line-up
 | Tier | Executor |
 |---|---|
 | T0 | tools: shell commands, file read and search, test runners, linters, formatters, scripts |
-| T1 | `haiku` |
-| T2 | `sonnet` |
-| T3 | `opus` |
-| T4 | the strongest model the session offers (`fable` when listed, otherwise `opus`); also the advisor |
+| T1 | the latest Haiku (alias `haiku`) |
+| T2 | the latest Sonnet (alias `sonnet`) |
+| T3 | the latest Opus (alias `opus`) |
+| T4 | the strongest family the session offers: the latest Fable (alias `fable`) when listed, otherwise the latest Opus; also the advisor |
+
+Use the family alias wherever the host accepts one; it follows the current version on its own. Where a full model ID is required, resolve it with the rules in `model-map.md` ("Families, not versions") and do not write a version from memory.
 
 Effort, per Anthropic's guidance for its strongest model: `high` is the default, `medium` suits interactive work, `low` suits quick, well-specified or high-volume units, and `xhigh` or `max` are worth their cost only where a gain has been measured. To make a model think less, lower the effort; a line asking it to answer directly does not do that.
 
@@ -43,9 +45,10 @@ Applies when Claude is the master and when a brief is written for a Claude worke
 - Avoid over-prompting (stacked emphasis, "if in doubt use the tool"). Current models are proactive and over-apply such lines.
 - Ask for a final report that a reader without the session can follow.
 
+These habits were described for the generation current on the check date. The general prompting page below links a guide for each current model; read the one for a new generation before trusting this list.
+
 ## Sources
 
 - https://code.claude.com/docs/en/skills
 - https://code.claude.com/docs/en/sub-agents
 - https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
-- https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2

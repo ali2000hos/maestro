@@ -8,6 +8,19 @@ Tiers are stable. Model names are not. The names live in the host files, so the 
 | ChatGPT, Codex, OpenAI API | `host-openai.md` |
 | anything else | `host-other.md` |
 
+## Families, not versions
+
+Vendors ship new versions of a model family every few months. The host files therefore name families (for example Astra, Sol, Luna; Haiku, Sonnet, Opus) and never a version number. Resolve a family to a real model at the moment of use:
+
+1. Read the list the session actually offers: the model picker, the options the sub-agent tool accepts, or the vendor's models page.
+2. Take the latest version of the family in that list. Prefer a family alias when the host accepts one, because an alias follows new versions on its own.
+3. When several versions of a family are offered and cost is the priority (the ECONOMY profile, or the user said so), take the cheapest available version of that family that is still sufficient for the tier, and say which one was chosen.
+4. A version the user pinned wins over rules 2 and 3.
+5. If a family is not offered, move one family up. If a new family has appeared, place it by the vendor's own description of it.
+6. Never write a model ID that is not in the list, and never carry a version number from memory or from an older run.
+
+The only place a concrete version belongs is a configuration file that requires a full ID. Write it there, with the date, and treat it as something to update.
+
 ## Rules for any host
 
 1. List what this environment really offers: the model picker, the options the sub-agent tool accepts, agent definition files, allow-lists on API keys, command-line flags.
