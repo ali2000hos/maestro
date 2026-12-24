@@ -1,4 +1,4 @@
-# Maestro
+# ![Maestro — Universal AI Orchestrator](.github/assets/maestro.jpg)
 
 A model-agnostic skill that runs multi-step work as a managed job: the Universal AI Orchestrator (UAO).
 
