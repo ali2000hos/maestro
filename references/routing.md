@@ -114,6 +114,21 @@ SCORE = (C x 0.25) + (U x 0.15) + (R x 0.25) + (D x 0.10) + (K x 0.15) + (V x 0.
 
 Use the score as the initial heuristic. Use qualitative estimates when numbers are unavailable, and never present an estimate as a measured fact.
 
+### Batch input
+
+Use a JSON array with a descriptive `id` per unit. Supply numeric scores from 1 through 10. **R is required even for tools** to prevent implicit low-risk routing. Only deterministic units may omit the other scores. Flags are JSON booleans. Use a nonnegative integer for `failed`. Invalid input fails the entire batch with a zero-based index.
+
+```sh
+python3 scripts/route.py - --json <<'JSON'
+[
+  {"id":"test","deterministic":true,"R":1},
+  {"id":"schema","contract":true,"C":4,"U":3,"R":5,"D":7,"K":4,"V":3}
+]
+JSON
+```
+
+Expect T0 for the test and T4 for schema design. Separate a deterministic command from contract design, unresolved capability failures or U/K/V ≥8. Score those decisions independently before executing the command. T0 bypasses model scoring only. Its risk still sets review and authorization requirements.
+
 ## 4. Effort is not complexity
 
 Judge effort separately. Estimate workload, expected input and output tokens, required context, expected execution time, expected monetary cost when pricing is known, probability of success, cost of failure, and cost of verification.
@@ -134,8 +149,8 @@ Apply after the score, in this order. `scripts/route.py` implements exactly thes
 | 4 | mechanical bulk work: C is 3 or below and R is 6 or below | T1 at most | size is effort, and effort does not need a stronger model |
 | 5 | a cheap deterministic check exists, R is 4 or below, and the profile is not PRODUCTION | one tier lower, never below T1 | a failure is caught for free |
 | 6 | U, K or V is 8 or above | at least T3 | hidden difficulty; for high U, resolve the ambiguity and re-score |
-| 7 | R is 8 | at least T3, plus independent review | a low mean must not hide a critical risk |
-| 8 | R is 9 or 10 | T4, plus user authorization before any consequential action | the cost of failure dominates everything else |
+| 7 | R is at least 8 | at least T3, plus independent review | a low mean must not hide a critical risk |
+| 8 | R is at least 9 | T4, plus user authorization before any consequential action | the cost of failure dominates everything else |
 | 9 | the unit defines a shared contract or architecture | T4 | every other worker builds on it |
 | 10 | a capability failure remains after one focused retry | one tier higher per failure, up to T4 | the retry already cost more than the upgrade |
 

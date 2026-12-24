@@ -280,11 +280,10 @@ Parallel runs leave things behind, and they are expensive: stale worktrees add u
 At the end of a run:
 
 1. List leftovers: `sh scripts/leftovers.sh <repo> [base-branch]` (read-only).
-2. Stop the processes this run started (dev servers, watchers, QA loops, headless browsers), by their own process ids.
-3. For each worktree and branch: if its commits are on the integration or base branch and it has no uncommitted changes, it is safe to remove. Removing files and branches is a deletion, so follow the host's rule on asking first.
-4. Anything with unmerged commits or uncommitted changes is reported to the user with its path and what it holds. Do not delete it.
-5. Check that "merged" is true where the user will look: a branch present only locally is not on the remote. Say so plainly.
-6. Remove temporary files and scratch directories the run created.
+2. Verify ownership and current process identity before stopping any run-created process. Path matches alone are insufficient.
+3. Check the intended integration branch, unmerged commits, ignored and untracked files, worktree locks and user ownership. Preserve resources if any check fails or ownership is uncertain.
+4. Report retained work and distinguish local integration from remote publication. A missing upstream does not prove a branch is local only.
+5. Clean up only run-created resources within the user's authorization.
 
 ## 12. Switches and defaults
 

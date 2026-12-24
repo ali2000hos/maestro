@@ -15,13 +15,13 @@ Input: a JSON file (or stdin with "-") holding a list of units:
     {"id": "sync-job", "C": 5, "U": 4, "R": 5, "D": 5, "K": 5, "V": 5, "failed": 1}
   ]
 
-Scores are 1-10: C logic complexity, U uncertainty, R risk, D dependencies,
+All units require R. Scores are 1-10: C logic complexity, U uncertainty, R risk, D dependencies,
 K specialized knowledge, V verification difficulty.
 
 Optional flags per unit:
   deterministic  a reliable tool or script can finish it            -> T0
   contract       defines a shared contract or architecture          -> T4
-  mechanical     bulk pattern-following work                        -> T1 at most
+  mechanical     bulk pattern-following work                        -> T1 before floors
   cheap_verify   a cheap deterministic check exists                 -> one tier lower
   failed         capability failures left after one focused retry   -> one tier higher each
 
@@ -32,6 +32,7 @@ Usage:
 import argparse
 import json
 import sys
+from pathlib import Path
 
 WEIGHTS = {"C": 0.25, "U": 0.15, "R": 0.25, "D": 0.10, "K": 0.15, "V": 0.10}
 BOUNDARIES = (2.5, 5.0, 7.5)  # T1 | T2 | T3 | T4
@@ -57,10 +58,33 @@ def qa_level(risk):
     return "low: automated checks"
 
 
+def validate(unit):
+    if not isinstance(unit, dict):
+        raise ValueError("expected a JSON object")
+    for key in ("deterministic", "contract", "mechanical", "cheap_verify"):
+        if key in unit and type(unit[key]) is not bool:
+            raise ValueError(f"{key} must be true or false")
+    failed = unit.get("failed", 0)
+    if type(failed) is not int or failed < 0:
+        raise ValueError("failed must be a non-negative integer")
+
+    tool = unit.get("deterministic", False)
+    required = ("R",) if tool else WEIGHTS
+    missing = [k for k in required if k not in unit]
+    if missing:
+        raise ValueError(f"missing score(s) {', '.join(missing)}")
+    for key in WEIGHTS:
+        if key in unit and (type(unit[key]) not in (int, float) or not 1 <= unit[key] <= 10):
+            raise ValueError(f"{key} must be a number from 1 to 10")
+    if tool and (unit.get("contract") or failed or any(unit.get(k, 0) >= 8 for k in "UKV")):
+        raise ValueError("separate tool execution from judgment or escalation, then re-score")
+
+
 def route(unit, profile):
+    validate(unit)
     uid = unit.get("id", "?")
     reasons = []
-    risk = unit.get("R", 1)
+    risk = unit["R"]
 
     if unit.get("deterministic"):
         if risk >= 8:
@@ -69,13 +93,6 @@ def route(unit, profile):
             reasons.append("deterministic")
         return {"id": uid, "score": None, "base": 0, "tier": 0, "effort": EFFORT[0],
                 "qa": qa_level(risk), "reasons": reasons}
-
-    missing = [k for k in WEIGHTS if k not in unit]
-    if missing:
-        raise ValueError(f"unit '{uid}': missing score(s) {', '.join(missing)}")
-    for k in WEIGHTS:
-        if not isinstance(unit[k], (int, float)) or not 1 <= unit[k] <= 10:
-            raise ValueError(f"unit '{uid}': {k} must be a number from 1 to 10")
 
     score = round(sum(unit[k] * w for k, w in WEIGHTS.items()), 2)
     base = base_tier(score)
@@ -120,7 +137,7 @@ def route(unit, profile):
     elif risk >= 8:
         if tier < 3:
             tier = 3
-        reasons.append("R=8 -> at least T3 + independent review")
+        reasons.append("R>=8 -> at least T3 + independent review")
 
     # 9: shared contract or architecture
     if unit.get("contract") and tier < 4:
@@ -128,7 +145,7 @@ def route(unit, profile):
         reasons.append("shared contract/architecture -> T4")
 
     # 10: escalation after capability failures
-    failed = int(unit.get("failed", 0) or 0)
+    failed = unit.get("failed", 0)
     if failed > 0 and tier < 4:
         new = min(4, tier + failed)
         reasons.append(f"{failed} capability failure(s) -> T{new}")
@@ -148,11 +165,17 @@ def main():
     args = parser.parse_args()
 
     try:
-        raw = sys.stdin.read() if args.units == "-" else open(args.units, encoding="utf-8").read()
+        raw = sys.stdin.read() if args.units == "-" else Path(args.units).read_text(encoding="utf-8")
         units = json.loads(raw)
         if not isinstance(units, list):
             raise ValueError("input must be a JSON list of units")
-        rows = [route(u, args.profile) for u in units]
+        rows = []
+        for index, unit in enumerate(units):
+            try:
+                rows.append(route(unit, args.profile))
+            except ValueError as err:
+                label = unit.get("id", "?") if isinstance(unit, dict) else "?"
+                raise ValueError(f"units[{index}] ({label!r}): {err}") from err
     except (OSError, ValueError) as err:
         print(f"error: {err}", file=sys.stderr)
         return 1

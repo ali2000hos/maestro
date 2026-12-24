@@ -38,17 +38,14 @@ git clone https://github.com/ali2000hos/maestro ~/.agents/skills/maestro
 npx skills add ali2000hos/maestro
 
 # Package for the Claude app
-cd .. && zip -r maestro.skill maestro -x 'maestro/.git/*' 'maestro/README.md'
+git archive --format=zip --prefix=maestro/ -o ../maestro.skill HEAD SKILL.md scripts references
 ```
 
 ## Use
 
-Invoke the skill by name at the start of a large job. Hosts can also select it on their own, but that is not guaranteed, and Codex selects mainly by skill name. On long sessions invoke it again at the start of each wave of work.
+Invoke Maestro explicitly for coordinated work. For a prompt rewrite, state whether the agent should also execute it. Maestro uses the host's available controls and respects pinned settings. Without workers it can still plan dependencies and verify each result.
 
-Two settings decide most of the cost, on every host:
-
-- A worker with no model set usually inherits the master's model. Maestro names a model and a reasoning effort for every worker; on Codex you can also set a cheap default in `config.toml` (see `references/host-openai.md`).
-- Workers usually do not see the conversation. Project-wide rules that every worker must follow belong in the project's instruction file (`CLAUDE.md`, `AGENTS.md`).
+For example, try “Plan and implement a CSV export without changing the existing API. Split UI and backend work if supported. Verify both together.” For prompt-only work, try “Rewrite this as a worker brief. Return only the prompt.”
 
 ## Layout
 
@@ -69,13 +66,12 @@ Two settings decide most of the cost, on every host:
 | `scripts/leftovers.sh` | lists worktrees, branches and processes a run left behind; read-only |
 
 ```sh
-python scripts/route.py units.json --profile balanced
-sh scripts/leftovers.sh <repo> [base-branch]
+python3 scripts/route.py units.json --profile balanced --json
+sh scripts/leftovers.sh . main
+python3 -m unittest discover -s tests -v
 ```
 
-## Keeping it current
-
-The skill names model families (Haiku, Sonnet, Opus; Luna, Sol, Astra), never version numbers, and resolves a family to the latest available version at the moment of use. A new version of a family needs no edit. Only a new or renamed family does, and then only in `references/host-claude.md` or `references/host-openai.md`.
+See the [batch example](references/routing.md#batch-input). Existing callers must supply numeric `R` even for deterministic tools and use JSON booleans for flags. The inventory reports clean, dirty or unknown status and omits process arguments. It cannot determine which resources belong to a run.
 
 ## Status
 
