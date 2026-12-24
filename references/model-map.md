@@ -10,7 +10,11 @@ Tiers are stable. Model names are not. The names live in the host files, so the 
 
 ## Families, not versions
 
-Treat family names as examples. Resolve IDs from the current host and worker tool. Provider catalogs can help compare capabilities but do not grant access. Respect pinned versions and provider restrictions. If a requested model is missing, report that constraint before substituting unless a fallback was authorized.
+1. Honor user pins and host restrictions first. If a required version is unavailable, report the constraint and use only an authorized fallback.
+2. Select a family suitable for the tier and task from the host guide. Filter candidates to models the current worker can actually use with the required tools, context, modalities and data permissions. A provider catalog alone cannot establish access.
+3. By default, choose the latest compatible version of that family available to the worker. Use a family alias only when the host documents that it tracks the intended release.
+4. For ECONOMY or an explicit cost priority, choose the cheapest available version in the family that still meets the capability and reliability floor. Compare known costs for the expected workload, including retries. If costs cannot be compared, use the default and disclose the uncertainty.
+5. If no version qualifies and the family is unpinned, evaluate other allowed families against the same requirements. With a fixed model, adapt review depth and flag any unmet capability.
 
 ## Rules for any host
 
@@ -21,7 +25,6 @@ Treat family names as examples. Resolve IDs from the current host and worker too
 5. Data sensitivity limits the map: private project data goes only to providers the user has authorized.
 6. Set model and effort only when supported and permitted. Account for inherited settings.
 7. The session's own model is the master. Do not move the master down in the middle of a job, and name a model above the session's own only when the user or the project instructions ask for it.
-8. For unpinned work, use the least expensive available option that meets the capability floor when costs are known.
 
 ## Single-model hosts
 
