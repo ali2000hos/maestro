@@ -1,6 +1,7 @@
 ---
 name: maestro
 description: Coordinate complex work with dependent deliverables, parallel agents, model routing, or explicit cost and quality tradeoffs. Use for Maestro (UAO), orchestration plans, worker prompt design, and requests to optimize prompts for coding agents. Handle routine edits, ordinary questions, and simple searches directly.
+license: CC BY-NC 4.0 (non-commercial use with attribution; see LICENSE)
 ---
 
 # Maestro · Universal AI Orchestrator
