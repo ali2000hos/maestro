@@ -31,7 +31,7 @@ Optimize how the assignment is communicated without changing what was requested.
 
 ## 2. Intent record
 
-For non-trivial requests keep one compact, authoritative record. The short form in `SKILL.md` is enough for level 2. Use the full form for level 3 and 4:
+For non-trivial requests keep one compact, authoritative record. For level 2 the compact record described in step 2 of `SKILL.md` is enough: objective, deliverables, explicit requirements, exclusions, preferences and observable checks. Use the full form for level 3 and 4:
 
 ```xml
 <user_intent>

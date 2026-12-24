@@ -22,7 +22,7 @@ Local Codex can delegate on a direct user request or an applicable instruction i
 
 ### Model and reasoning effort
 
-Check whether the worker tool permits overrides for this context. A full-history worker may require inherited settings. For isolated workers include relevant project constraints and paths in the brief.
+Check whether the worker tool permits overrides for this context. For isolated workers include relevant project constraints and paths in the brief.
 
 Local Codex resolves model and effort independently. Inspect these sources in descending priority.
 
@@ -32,5 +32,7 @@ Local Codex resolves model and effort independently. Inspect these sources in de
 4. The parent supplies both values when no overrides apply.
 
 If the spawn request or agent defaults select a model and neither supplies effort, use that model's default effort. A custom file that only sets the model keeps the effort resolved before applying the file. Verify the supported levels for the chosen model. See [Codex subagent configuration](https://learn.chatgpt.com/docs/agent-configuration/subagents) for details.
+
+Prompt habits change with each model generation. Before writing briefs for GPT workers on a large job, read the prompting section of OpenAI's [latest-model guide](https://developers.openai.com/api/docs/guides/latest-model).
 
 A routing decision applies to this job. Changing persistent agent defaults or provider configuration requires a separate request. When configuration is requested, verify supported keys against the installed version and its documentation.

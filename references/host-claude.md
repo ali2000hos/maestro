@@ -7,7 +7,7 @@ Checked against Anthropic's documentation on 2026-12-21. Models are named here b
 - Claude Code: the folder goes in `~/.claude/skills/maestro/` (all projects) or `.claude/skills/maestro/` inside a repository (shared through git). Invoke with `/maestro`.
 - Claude app: add the packaged `maestro.skill` file (a zip of the folder) as a skill.
 - The skill can trigger from its description. For a large job, invoking it by name at the start is more reliable.
-- After a long session is compacted, Claude Code re-attaches only the first 5,000 tokens of an invoked skill. `SKILL.md` is ordered so the rules, the autonomy boundary and the tiers come first. Invoke the skill again at the start of a new wave when its guidance has faded.
+- After a long session is compacted, Claude Code re-attaches only the first 5,000 tokens of an invoked skill. `SKILL.md` is short enough to be re-attached whole; the reference files are not re-attached, so re-read the one the current step needs. Invoke the skill again at the start of a new wave when its guidance has faded.
 
 ## Tiers to models
 

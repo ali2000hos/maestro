@@ -45,10 +45,26 @@ git for-each-ref --no-merged="$oid" --format='%(refname:short) | %(committerdate
 echo "== local branches without a configured upstream =="
 git for-each-ref refs/heads --format='%(refname:short) %(upstream:short)' | awk 'NF==1{print $1; n++} END{if(!n) print "(none)"}'
 
-echo "== possible related processes (PID and elapsed time only) =="
-# Match internally. Arguments may contain credentials.
-ps -eo pid,etime,command 2>/dev/null | REPO_PATH="$top" awk '
-  index($0, ENVIRON["REPO_PATH"] "/") && !/leftovers[.]sh/ {print $1, $2; n++}
-  END{if(!n) print "(none detected or process list unavailable)"}'
+echo "== possible related processes (PID | elapsed | program, arguments omitted) =="
+# Match internally. Arguments may contain credentials, so only the program name is printed.
+# The path counts when it ends there or continues with "/", so /repo-old does not match /repo.
+pids=$(ps -eo pid,command 2>/dev/null | REPO_PATH="$top" awk '
+  /leftovers[.]sh/ {next}
+  { p = ENVIRON["REPO_PATH"]; s = $0
+    while ((i = index(s, p)) > 0) {
+      c = substr(s, i + length(p), 1)
+      if (c == "/" || c == " " || c == "") { print $1; break }
+      s = substr(s, i + length(p))
+    } }')
+shown=0
+for pid in $pids; do
+  info=$(ps -o etime=,comm= -p "$pid" 2>/dev/null) || continue
+  [ -n "$info" ] || continue
+  set -- $info
+  etime=$1; shift
+  printf '%s | %s | %s\n' "$pid" "$etime" "$*"
+  shown=1
+done
+[ "$shown" -eq 1 ] || echo "(none detected or process list unavailable)"
 echo "Matches do not establish ownership. Relative paths may be missed."
 echo "Check ignored files, locks, ownership and authorization before any cleanup."

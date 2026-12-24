@@ -115,6 +115,20 @@ class Inventory(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertIn("| unknown |", result.stdout)
 
+    def test_related_process_shows_program_only(self):
+        secret = "token-should-not-print"
+        proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)", str(self.repo), secret])
+        self.addCleanup(proc.wait)
+        self.addCleanup(proc.kill)
+        sibling = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)", str(self.repo) + "-old"])
+        self.addCleanup(sibling.wait)
+        self.addCleanup(sibling.kill)
+        section = self.inventory().stdout.split("possible related processes", 1)[1]
+        lines = [line for line in section.splitlines() if line.startswith(f"{proc.pid} | ")]
+        self.assertEqual(len(lines), 1, section)
+        self.assertNotIn(secret, section)
+        self.assertNotIn(f"{sibling.pid} | ", section)
+
     def test_base_branch(self):
         self.git("branch", "topic")
         self.assertIn("\ntopic\n", self.inventory("main").stdout)

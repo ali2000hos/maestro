@@ -51,7 +51,7 @@ For example, try “Plan and implement a CSV export without changing the existin
 
 | Path | Content |
 |---|---|
-| `SKILL.md` | the core: standing rules, autonomy boundary, the eight-step loop, the five tiers |
+| `SKILL.md` | the core: standing rules, authorization rules, the eight-step loop, the five tiers |
 | `references/routing.md` | tiers in full, scoring, overrides, cost math, profiles, budgets |
 | `references/prompt-compiler.md` | intent record, master prompt, per-tier worker prompts, Absolute Mode |
 | `references/orchestration.md` | execution modes, decomposition, scheduling, contracts, waves, switches |
@@ -59,11 +59,12 @@ For example, try “Plan and implement a CSV export without changing the existin
 | `references/lanes.md` | recipes by kind of work |
 | `references/model-map.md` | rules for turning tiers into real models on any host |
 | `references/host-claude.md` | Claude: install, models, sub-agents, prompt habits |
-| `references/host-openai.md` | ChatGPT and Codex: install, models, sub-agents, prompt habits |
+| `references/host-openai.md` | OpenAI: GPT family map, Codex sub-agents, model and effort resolution |
 | `references/host-other.md` | any other tool: how to build the map and find the mechanics |
 | `references/portable-prompt.md` | compact and micro prompts for tools that cannot load skills |
 | `scripts/route.py` | scores to tiers, with the override rules |
 | `scripts/leftovers.sh` | lists worktrees, branches and processes a run left behind; read-only |
+| `tests/test_maestro.py` | tests for both scripts |
 
 ```sh
 python3 scripts/route.py units.json --profile balanced --json

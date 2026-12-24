@@ -72,7 +72,7 @@ Only one conversational model.
 
 ### Long sessions and compaction
 
-Hosts shorten a long conversation to make room, and what survives differs by host; some re-attach only the beginning of a loaded skill. `SKILL.md` is ordered so the standing rules, the autonomy boundary, the loop and the tiers come first. On a long job, keep the intent record, contracts and progress notes in files so they outlive the conversation, re-read the reference for the current step instead of relying on a memory of it, and invoke the skill again at the start of a new wave when its guidance has faded.
+Hosts shorten a long conversation to make room, and what survives differs by host; some re-attach only the beginning of a loaded skill. `SKILL.md` is kept short so that it survives whole, with the standing rules first. On a long job, keep the intent record, contracts and progress notes in files so they outlive the conversation, re-read the reference for the current step instead of relying on a memory of it, and invoke the skill again at the start of a new wave when its guidance has faded.
 
 ### Host specifics
 

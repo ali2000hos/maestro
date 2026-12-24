@@ -20,7 +20,7 @@ Tiers are stable. Model names are not. The names live in the host files, so the 
 
 1. List what this environment really offers: the model picker, the options the sub-agent tool accepts, agent definition files, allow-lists on API keys, command-line flags.
 2. Use real identifiers only. Never invent a model name, a price or a context size.
-3. When prices are unknown, use observed performance and label cost as unknown.
+3. When prices are unknown, rank the options cheap, mid and high from the vendor's own descriptions, label the cost as unknown, and let performance observed on this job override the ranking.
 4. Do not force diversity. Several workers on the same model is correct when it is the cheapest sufficient option.
 5. Data sensitivity limits the map: private project data goes only to providers the user has authorized.
 6. Set model and effort only when supported and permitted. Account for inherited settings.
@@ -36,7 +36,7 @@ A chat with one model, or an agent pinned to one model. Run mode B, C or D and m
 | T1 | low | automated checks |
 | T2 | low to medium | automated checks plus a quick read |
 | T3 | medium to high | independent second pass |
-| T4 | high | expert pass; the action itself behind the autonomy boundary |
+| T4 | high | expert pass; the action itself needs existing authorization (step 2 of `SKILL.md`) |
 
 ## Mixing vendors in one job
 
