@@ -38,7 +38,7 @@ git clone https://github.com/ali2000hos/maestro ~/.agents/skills/maestro
 npx skills add ali2000hos/maestro
 
 # Package for the Claude app
-git archive --format=zip --prefix=maestro/ -o ../maestro.skill HEAD SKILL.md scripts references
+git archive --format=zip --prefix=maestro/ -o ../maestro.skill HEAD SKILL.md LICENSE scripts references
 ```
 
 ## Use
@@ -65,6 +65,7 @@ For example, try “Plan and implement a CSV export without changing the existin
 | `scripts/route.py` | scores to tiers, with the override rules |
 | `scripts/leftovers.sh` | lists worktrees, branches and processes a run left behind; read-only |
 | `tests/test_maestro.py` | tests for both scripts |
+| `LICENSE` | CC BY-NC 4.0 |
 
 ```sh
 python3 scripts/route.py units.json --profile balanced --json
@@ -77,3 +78,11 @@ See the [batch example](references/routing.md#batch-input). Existing callers mus
 ## Status
 
 The two scripts are tested. The skill has not yet been benchmarked on real tasks against a run without it, on any host, so no savings figures are claimed. The numeric thresholds in the override rules are starting values to tune.
+
+## License
+
+Maestro is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The full text is in [LICENSE](LICENSE).
+
+- You may use, copy, share and adapt it for personal and other non-commercial purposes.
+- You must give credit: name "Maestro by ali2000hos", link to this repository and to the license, and say whether you changed anything.
+- You may not use it for commercial purposes. Commercial use needs prior written permission from the author.
