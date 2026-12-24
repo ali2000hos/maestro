@@ -10,27 +10,21 @@ Tiers are stable. Model names are not. The names live in the host files, so the 
 
 ## Families, not versions
 
-Vendors ship new versions of a model family every few months. The host files therefore name families (for example Astra, Sol, Luna; Haiku, Sonnet, Opus) and never a version number. Resolve a family to a real model at the moment of use:
-
-1. Read the list the session actually offers: the model picker, the options the sub-agent tool accepts, or the vendor's models page.
-2. Take the latest version of the family in that list. Prefer a family alias when the host accepts one, because an alias follows new versions on its own.
-3. When several versions of a family are offered and cost is the priority (the ECONOMY profile, or the user said so), take the cheapest available version of that family that is still sufficient for the tier, and say which one was chosen.
-4. A version the user pinned wins over rules 2 and 3.
-5. If a family is not offered, move one family up. If a new family has appeared, place it by the vendor's own description of it.
-6. Never write a model ID that is not in the list, and never carry a version number from memory or from an older run.
-
-The only place a concrete version belongs is a configuration file that requires a full ID. Write it there, with the date, and treat it as something to update.
+1. Honor user pins and host restrictions first. If a required version is unavailable, report the constraint and use only an authorized fallback.
+2. Select a family suitable for the tier and task from the host guide. Filter candidates to models the current worker can actually use with the required tools, context, modalities and data permissions. A provider catalog alone cannot establish access.
+3. By default, choose the latest compatible version of that family available to the worker. Use a family alias only when the host documents that it tracks the intended release.
+4. For ECONOMY or an explicit cost priority, choose the cheapest available version in the family that still meets the capability and reliability floor. Compare known costs for the expected workload, including retries. If costs cannot be compared, use the default and disclose the uncertainty.
+5. If no version qualifies and the family is unpinned, evaluate other allowed families against the same requirements. With a fixed model, adapt review depth and flag any unmet capability.
 
 ## Rules for any host
 
 1. List what this environment really offers: the model picker, the options the sub-agent tool accepts, agent definition files, allow-lists on API keys, command-line flags.
 2. Use real identifiers only. Never invent a model name, a price or a context size.
-3. When prices are unknown, rank the options as cheap, mid and high and route with that.
+3. When prices are unknown, rank the options cheap, mid and high from the vendor's own descriptions, label the cost as unknown, and let performance observed on this job override the ranking.
 4. Do not force diversity. Several workers on the same model is correct when it is the cheapest sufficient option.
 5. Data sensitivity limits the map: private project data goes only to providers the user has authorized.
-6. Name the model and effort for every worker. On most hosts an unset worker inherits the master's settings.
+6. Set model and effort only when supported and permitted. Account for inherited settings.
 7. The session's own model is the master. Do not move the master down in the middle of a job, and name a model above the session's own only when the user or the project instructions ask for it.
-8. If a model name is not offered, take the next tier up instead of guessing.
 
 ## Single-model hosts
 
@@ -42,7 +36,7 @@ A chat with one model, or an agent pinned to one model. Run mode B, C or D and m
 | T1 | low | automated checks |
 | T2 | low to medium | automated checks plus a quick read |
 | T3 | medium to high | independent second pass |
-| T4 | high | expert pass; the action itself behind the autonomy boundary |
+| T4 | high | expert pass; the action itself needs existing authorization (step 2 of `SKILL.md`) |
 
 ## Mixing vendors in one job
 

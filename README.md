@@ -38,23 +38,20 @@ git clone https://github.com/ali2000hos/maestro ~/.agents/skills/maestro
 npx skills add ali2000hos/maestro
 
 # Package for the Claude app
-cd .. && zip -r maestro.skill maestro -x 'maestro/.git/*' 'maestro/README.md'
+git archive --format=zip --prefix=maestro/ -o ../maestro.skill HEAD SKILL.md scripts references
 ```
 
 ## Use
 
-Invoke the skill by name at the start of a large job. Hosts can also select it on their own, but that is not guaranteed, and Codex selects mainly by skill name. On long sessions invoke it again at the start of each wave of work.
+Invoke Maestro explicitly for coordinated work. For a prompt rewrite, state whether the agent should also execute it. Maestro uses the host's available controls and respects pinned settings. Without workers it can still plan dependencies and verify each result.
 
-Two settings decide most of the cost, on every host:
-
-- A worker with no model set usually inherits the master's model. Maestro names a model and a reasoning effort for every worker; on Codex you can also set a cheap default in `config.toml` (see `references/host-openai.md`).
-- Workers usually do not see the conversation. Project-wide rules that every worker must follow belong in the project's instruction file (`CLAUDE.md`, `AGENTS.md`).
+For example, try “Plan and implement a CSV export without changing the existing API. Split UI and backend work if supported. Verify both together.” For prompt-only work, try “Rewrite this as a worker brief. Return only the prompt.”
 
 ## Layout
 
 | Path | Content |
 |---|---|
-| `SKILL.md` | the core: standing rules, autonomy boundary, the eight-step loop, the five tiers |
+| `SKILL.md` | the core: standing rules, authorization rules, the eight-step loop, the five tiers |
 | `references/routing.md` | tiers in full, scoring, overrides, cost math, profiles, budgets |
 | `references/prompt-compiler.md` | intent record, master prompt, per-tier worker prompts, Absolute Mode |
 | `references/orchestration.md` | execution modes, decomposition, scheduling, contracts, waves, switches |
@@ -62,20 +59,20 @@ Two settings decide most of the cost, on every host:
 | `references/lanes.md` | recipes by kind of work |
 | `references/model-map.md` | rules for turning tiers into real models on any host |
 | `references/host-claude.md` | Claude: install, models, sub-agents, prompt habits |
-| `references/host-openai.md` | ChatGPT and Codex: install, models, sub-agents, prompt habits |
+| `references/host-openai.md` | OpenAI: GPT family map, Codex sub-agents, model and effort resolution |
 | `references/host-other.md` | any other tool: how to build the map and find the mechanics |
 | `references/portable-prompt.md` | compact and micro prompts for tools that cannot load skills |
 | `scripts/route.py` | scores to tiers, with the override rules |
 | `scripts/leftovers.sh` | lists worktrees, branches and processes a run left behind; read-only |
+| `tests/test_maestro.py` | tests for both scripts |
 
 ```sh
-python scripts/route.py units.json --profile balanced
-sh scripts/leftovers.sh <repo> [base-branch]
+python3 scripts/route.py units.json --profile balanced --json
+sh scripts/leftovers.sh . main
+python3 -m unittest discover -s tests -v
 ```
 
-## Keeping it current
-
-The skill names model families (Haiku, Sonnet, Opus; Luna, Sol, Astra), never version numbers, and resolves a family to the latest available version at the moment of use. A new version of a family needs no edit. Only a new or renamed family does, and then only in `references/host-claude.md` or `references/host-openai.md`.
+See the [batch example](references/routing.md#batch-input). Existing callers must supply numeric `R` even for deterministic tools and use JSON booleans for flags. The inventory reports clean, dirty or unknown status and omits process arguments. It cannot determine which resources belong to a run.
 
 ## Status
 

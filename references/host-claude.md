@@ -7,7 +7,7 @@ Checked against Anthropic's documentation on 2026-12-21. Models are named here b
 - Claude Code: the folder goes in `~/.claude/skills/maestro/` (all projects) or `.claude/skills/maestro/` inside a repository (shared through git). Invoke with `/maestro`.
 - Claude app: add the packaged `maestro.skill` file (a zip of the folder) as a skill.
 - The skill can trigger from its description. For a large job, invoking it by name at the start is more reliable.
-- After a long session is compacted, Claude Code re-attaches only the first 5,000 tokens of an invoked skill. `SKILL.md` is ordered so the rules, the autonomy boundary and the tiers come first. Invoke the skill again at the start of a new wave when its guidance has faded.
+- After a long session is compacted, Claude Code re-attaches only the first 5,000 tokens of an invoked skill. `SKILL.md` is short enough to be re-attached whole; the reference files are not re-attached, so re-read the one the current step needs. Invoke the skill again at the start of a new wave when its guidance has faded.
 
 ## Tiers to models
 
@@ -25,7 +25,7 @@ Effort, per Anthropic's guidance for its strongest model: `high` is the default,
 
 ## Sub-agents in Claude Code
 
-- **Pass the model every time a T1, T2 or T3 worker is spawned.** A sub-agent with no model set runs on the model of the conversation that started it, so an unset model puts every worker on the master's price. This is the largest cost leak in an orchestrated run.
+- Respect pinned models. When supported and permitted, choose a sufficient worker model explicitly and check the cost of inherited defaults.
 - The per-invocation model takes an alias (`haiku`, `sonnet`, `opus`, `fable`) and overrides the definition file. A definition file's `model` field accepts an alias, a full model ID, or `inherit`.
 - Reusable workers and advisors are definition files in `.claude/agents/` (this project) or `~/.claude/agents/` (all projects). A read-only advisor is a definition whose tools are limited to reading and read-only commands.
 - A sub-agent starts fresh: its own system prompt, the task message, the project's `CLAUDE.md` files and a git status snapshot. It does not see the conversation, invoked skills or files already read. So every brief is self-contained, and project-wide rules that all workers must follow belong in `CLAUDE.md`, where each worker loads them.

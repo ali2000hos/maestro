@@ -1,52 +1,70 @@
 #!/usr/bin/env sh
-# List what an orchestrated run may have left behind in a git repository.
-# Read-only: this script deletes nothing and stops nothing.
-#
-# Usage: sh leftovers.sh [repo-path] [base-branch]
-#   repo-path    defaults to the current directory
-#   base-branch  defaults to the current branch of the main worktree
-
-repo="${1:-.}"
-cd "$repo" 2>/dev/null || { echo "error: cannot open $repo" >&2; exit 1; }
-git rev-parse --git-dir >/dev/null 2>&1 || { echo "error: not a git repository: $repo" >&2; exit 1; }
-
-top="$(git rev-parse --show-toplevel)"
-base="${2:-$(git rev-parse --abbrev-ref HEAD)}"
-git rev-parse --verify --quiet "$base" >/dev/null || { echo "error: no such branch: $base" >&2; exit 1; }
-
-echo "repository: $top"
-echo "base branch: $base"
-
-echo
-echo "== worktrees (path | branch | uncommitted files | commits not in $base | size) =="
-git worktree list --porcelain | awk '/^worktree /{print substr($0,10)}' | while IFS= read -r wt; do
-  [ -d "$wt" ] || { echo "$wt | (missing on disk: run 'git worktree prune' after checking)"; continue; }
-  br="$(git -C "$wt" rev-parse --abbrev-ref HEAD 2>/dev/null)"
-  dirty="$(git -C "$wt" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
-  ahead="$(git -C "$wt" rev-list --count "$base..HEAD" 2>/dev/null || echo '?')"
-  size="$(du -sh "$wt" 2>/dev/null | cut -f1)"
-  echo "$wt | $br | $dirty | $ahead | $size"
+# Read-only inventory. Usage: sh leftovers.sh [repo-path] [base-branch]
+# Default to the invoking worktree's HEAD, resolved once for all comparisons.
+set -eu
+export GIT_OPTIONAL_LOCKS=0
+CDPATH=''
+repo=${1:-.}
+cd -- "$repo" || exit 1
+top=$(git rev-parse --show-toplevel)
+base=${2:-$(git symbolic-ref --quiet --short HEAD || echo HEAD)}
+case "$base" in
+  HEAD) ref=HEAD ;;
+  *) ref="refs/heads/$base"
+     if ! git show-ref --verify --quiet "$ref"; then ref="refs/remotes/$base"; fi ;;
+esac
+oid=$(git rev-parse --verify --quiet "$ref^{commit}") || {
+  echo "error: no committed base branch: $base" >&2
+  exit 1
+}
+printf 'repository: %s\nbase: %s (%s)\n' "$top" "$base" "$oid"
+echo "== worktrees (path | branch | status | commits not in base | size) =="
+trees=$(git -c core.quotePath=false worktree list --porcelain)
+printf '%s\n' "$trees" | while IFS= read -r line; do
+  case "$line" in 'worktree '*) wt=${line#worktree } ;; *) continue ;; esac
+  if [ ! -d "$wt" ] || [ ! -e "$wt/.git" ]; then
+    printf '%s | unknown (missing or inaccessible worktree)\n' "$wt"
+    continue
+  fi
+  br=$(git -C "$wt" rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)
+  if changes=$(git -C "$wt" status --porcelain --untracked-files=normal 2>/dev/null); then
+    if [ -n "$changes" ]; then state=dirty; else state=clean; fi
+  else
+    state=unknown
+  fi
+  ahead=$(git -C "$wt" rev-list --count "$oid..HEAD" 2>/dev/null || echo unknown)
+  size=$(du -sh "$wt" 2>/dev/null || echo unknown)
+  printf '%s | %s | %s | %s | %s\n' "$wt" "$br" "$state" "$ahead" "${size%%[[:space:]]*}"
 done
 
-echo
-echo "== local branches already merged into $base (candidates for removal) =="
-git branch --merged "$base" --format='%(refname:short)' | grep -v -x "$base" || echo "(none)"
-
-echo
-echo "== local branches NOT merged into $base (keep; report to the user) =="
-git branch --no-merged "$base" --format='%(refname:short) | last commit %(committerdate:short) | %(subject)' || true
-[ -z "$(git branch --no-merged "$base" --format='%(refname:short)')" ] && echo "(none)"
-
-echo
-echo "== local branches with no upstream (exist only on this machine) =="
+echo "== merged local branches (excluding base and checked-out branches) =="
+merged=$(git for-each-ref --merged="$oid" --format='%(refname) %(worktreepath)' refs/heads)
+printf '%s\n' "$merged" | awk -v base="$ref" 'NF==1 && $1!=base {print substr($1,12); n++} END{if(!n) print "(none)"}'
+echo "== unmerged local branches (keep) =="
+git for-each-ref --no-merged="$oid" --format='%(refname:short) | %(committerdate:short)' refs/heads
+echo "== local branches without a configured upstream =="
 git for-each-ref refs/heads --format='%(refname:short) %(upstream:short)' | awk 'NF==1{print $1; n++} END{if(!n) print "(none)"}'
 
-echo
-echo "== processes whose command line mentions this repository =="
-ps -eo pid,etime,command 2>/dev/null | grep -F "$top" | grep -v -e 'grep -F' -e 'leftovers.sh' || echo "(none found)"
-echo "note: only processes that name the repository path are listed. Also check dev servers,"
-echo "watchers, test loops and headless browsers this run started from a relative path."
-
-echo
-echo "Nothing was changed. Remove a worktree or branch only when it shows 0 uncommitted files"
-echo "and 0 commits not in $base, and follow the host's rule on asking before deleting."
+echo "== possible related processes (PID | elapsed | program, arguments omitted) =="
+# Match internally. Arguments may contain credentials, so only the program name is printed.
+# The path counts when it ends there or continues with "/", so /repo-old does not match /repo.
+pids=$(ps -eo pid,command 2>/dev/null | REPO_PATH="$top" awk '
+  /leftovers[.]sh/ {next}
+  { p = ENVIRON["REPO_PATH"]; s = $0
+    while ((i = index(s, p)) > 0) {
+      c = substr(s, i + length(p), 1)
+      if (c == "/" || c == " " || c == "") { print $1; break }
+      s = substr(s, i + length(p))
+    } }')
+shown=0
+for pid in $pids; do
+  info=$(ps -o etime=,comm= -p "$pid" 2>/dev/null) || continue
+  [ -n "$info" ] || continue
+  set -- $info
+  etime=$1; shift
+  printf '%s | %s | %s\n' "$pid" "$etime" "$*"
+  shown=1
+done
+[ "$shown" -eq 1 ] || echo "(none detected or process list unavailable)"
+echo "Matches do not establish ownership. Relative paths may be missed."
+echo "Check ignored files, locks, ownership and authorization before any cleanup."
